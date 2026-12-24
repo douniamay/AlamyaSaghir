@@ -72,7 +72,7 @@ function testSound(){unlockAudio();chooseVoice();speak("أهلا بك في عا�
 function stopVoice(){if("speechSynthesis"in window)speechSynthesis.cancel()}
 function header(back=true){return `<div class="top"><button class="cell" style="font-size:23px;min-height:48px;padding:4px 13px" onclick="${back?'home()':'welcome()'}">🏠</button><span class="pill">⭐ ${state.stars}</span><button class="cell" style="font-size:22px;min-height:48px;padding:4px 13px" onclick="toggleSound()">${state.sound?"🔊":"🔇"}</button></div>`}
 function toggleSound(){state.sound=!state.sound;save();if(!state.sound)stopVoice();home()}
-function teacher(message="مرحباً يا صديقي! أنا أرنوبة، وسأتعلم معك كل يوم."){return `<div class="mascot" aria-label="الأرنب المعلمة"><img src="rabbit.png" alt="أرنوبة" style="width:170px;max-width:55vw;height:auto;display:block;margin:auto"></div><div class="bubble">${message}</div>`}
+function teacher(message="مرحباً يا صديقي! أنا أرنوبة، وسأتعلم معك كل يوم."){return `<div class="mascot" aria-label="الأرنب المعلمة"><img src="icon.png" alt="أرنوبة" style="width:170px;max-width:55vw;height:auto;display:block;margin:auto"></div><div class="bubble">${message}</div>`}
 function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function welcome(){
  stopVoice();
