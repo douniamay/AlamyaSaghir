@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff4d6">
+<title>عالمي الصغير – روضتي في البيت</title>
+<style>
+:root{--bg:#fff4d6;--card:#fff;--ink:#3b2a63;--c1:#ff7a59;--c2:#38b6ff;--c3:#5ccf7a;--c4:#b47cff;--c5:#ffc83d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Arial",sans-serif;font-weight:700;text-align:center}
+#app{max-width:680px;margin:auto;padding:12px 15px 32px;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.pill,.bubble{background:var(--card);border-radius:22px;padding:10px 15px;box-shadow:0 4px 0 #00000012}
+.pill{font-size:18px}.bubble{font-size:20px;margin:10px 0;line-height:1.6}
+h1{font-size:clamp(30px,8vw,42px);margin:4px;color:var(--c1)}
+h2{font-size:27px;margin:12px 0}
+.btn{border:0;border-radius:25px;padding:14px 18px;margin:8px 0;width:100%;font:inherit;font-size:22px;color:white;background:var(--c1);box-shadow:0 6px 0 #0002;cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #0002}
+.b1{background:var(--c1)}.b2{background:var(--c2)}.b3{background:var(--c3)}.b4{background:var(--c4)}.b5{background:#e9a000}
+.small{font-size:17px;padding:10px}.mascot{font-size:105px;line-height:1.25;display:inline-block;animation:bob 1.8s infinite ease-in-out}
+@keyframes bob{50%{transform:translateY(-9px) rotate(3deg)}}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row .btn{flex:1;min-width:125px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.cell{background:white;border:0;border-radius:18px;min-height:68px;font:inherit;font-size:34px;color:var(--ink);box-shadow:0 4px 0 #0002;cursor:pointer}
+.cell:disabled{opacity:.6}.letter{font-size:min(45vw,205px);color:var(--c4);line-height:1.1}
+.picture{font-size:110px;line-height:1.3}.muted{font-size:15px;opacity:.75}
+.progress{height:16px;background:#ffffff;border-radius:20px;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:var(--c3)}
+.badge{display:inline-block;background:#fff;border-radius:18px;padding:8px 12px;margin:4px}
+canvas{width:100%;max-width:340px;aspect-ratio:1;background:#fff;border-radius:22px;touch-action:none;box-shadow:0 5px 0 #0002}
+.card{background:#fff;border-radius:22px;padding:14px;margin:10px 0;box-shadow:0 4px 0 #0001}
+input[type="text"]{width:100%;padding:14px;border:2px solid #ffe6a0;border-radius:18px;font:inherit;font-size:20px;text-align:center;color:var(--ink);background:#fff;outline:none}
+input[type="text"]:focus{border-color:var(--c2)}
+.policy{text-align:right;font-size:16px;line-height:1.9;font-weight:400}
+.policy h3{font-size:19px;margin:14px 0 4px}
+@media(min-width:520px){.homegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.homegrid .btn{min-height:130px}}
+</style>
+</head>
+<body><main id="app"></main>
+<script>
+'use strict';
+const LETTERS=[
+["أ","ألف","أسد","🦁"],["ب","باء","بطة","🦆"],["ت","تاء","تفاحة","🍎"],["ث","ثاء","ثعلب","🦊"],
+["ج","جيم","جمل","🐪"],["ح","حاء","حصان","🐴"],["خ","خاء","خروف","🐑"],["د","دال","دب","🐻"],
+["ذ","ذال","ذرة","🌽"],["ر","راء","راية","🚩"],["ز","زاي","زرافة","🦒"],["س","سين","سمكة","🐟"],
+["ش","شين","شمس","☀️"],["ص","صاد","صقر","🦅"],["ض","ضاد","ضفدع","🐸"],["ط","طاء","طائرة","✈️"],
+["ظ","ظاء","ظرف","✉️"],["ع","عين","عنب","🍇"],["غ","غين","غيمة","☁️"],["ف","فاء","فيل","🐘"],
+["ق","قاف","قمر","🌙"],["ك","كاف","كتاب","📖"],["ل","لام","ليمون","🍋"],["م","ميم","موز","🍌"],
+["ن","نون","نحلة","🐝"],["ه","هاء","هدية","🎁"],["و","واو","وردة","🌹"],["ي","ياء","يد","✋"]
+];
+const AGE_INFO={
+  3:{name:"المستكشف الصغير",desc:"نتعرف إلى الألوان والأشكال والأصوات والحروف الأولى.",units:["الألوان","الأشكال","الحيوانات","الأرقام 1–5","حروفي الأولى"]},
+  4:{name:"المتعلم الصغير",desc:"نتعلم الحروف كاملة ونتمرن على العد والكلمات.",units:["الحروف العربية","الأرقام 1–10","الألوان والأشكال","الحيوانات والفواكه","التدرب على الكتابة"]},
+  5:{name:"البطل المستعد",desc:"نستعد للقراءة والكتابة والرياضيات البسيطة.",units:["الحروف وأشكالها","المقاطع والكلمات","الكتابة والتتبع","الأرقام والعد","الجمع والطرح بالصور"]},
+  6:{name:"صديق المدرسة",desc:"نراجع مهارات الاستعداد للمدرسة بخطوات قصيرة.",units:["قراءة كلمات قصيرة","كتابة الحروف والكلمات","العد حتى 20","جمع وطرح بسيط","فهم التعليمات والقصص"]}
+};
+const KEY="alamy_home_v1";
+let state={age:null,childName:"",stars:0,learned:[],written:[],mistakes:{},sound:true};
+try{state={...state,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
+const app=document.getElementById("app");
+let voice=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function chooseVoice(){if(!("speechSynthesis"in window))return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^ar/i.test(v.lang))||null}
+if("speechSynthesis"in window){chooseVoice();speechSynthesis.onvoiceschanged=chooseVoice}
+let audioUnlocked=false;
+function unlockAudio(){if(audioUnlocked)return;audioUnlocked=true;try{if("speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance("");u.volume=0;speechSynthesis.speak(u);}}catch(e){} document.removeEventListener("pointerdown",unlockAudio);document.removeEventListener("touchstart",unlockAudio);}
+document.addEventListener("pointerdown",unlockAudio);document.addEventListener("touchstart",unlockAudio);
+
+let currentAudio=null;
+function speak(t){if(!state.sound)return;unlockAudio();try{if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";if(voice)u.voice=voice;u.rate=.85;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+function testSound(){unlockAudio();chooseVoice();speak("أهلا بك في عالمي الصغير")}
+function stopVoice(){if("speechSynthesis"in window)speechSynthesis.cancel()}
+function header(back=true){return `<div class="top"><button class="cell" style="font-size:23px;min-height:48px;padding:4px 13px" onclick="${back?'home()':'welcome()'}">🏠</button><span class="pill">⭐ ${state.stars}</span><button class="cell" style="font-size:22px;min-height:48px;padding:4px 13px" onclick="toggleSound()">${state.sound?"🔊":"🔇"}</button></div>`}
+function toggleSound(){state.sound=!state.sound;save();if(!state.sound)stopVoice();home()}
+function teacher(message="مرحباً يا صديقي! أنا أرنوبة، وسأتعلم معك كل يوم."){return `<div class="mascot" aria-label="الأرنب المعلمة">🐰</div><div class="bubble">${message}</div>`}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function welcome(){
+ stopVoice();
+ app.innerHTML=`${header(false)}${teacher("أهلاً بك في عالمي الصغير! 🥕 اختَر عمرك لنبدأ رحلة التعلم.")}<h1>عالمي الصغير</h1><div class="bubble">روضة صغيرة في بيتك 🌈</div>
+ <div class="card"><label for="childNameInput" style="display:block;margin-bottom:8px">واش اسمك يا بطل؟ 🌟</label><input id="childNameInput" type="text" maxlength="20" placeholder="اكتب اسمك هنا" value="${esc(state.childName)}"><button class="btn b3 small" style="margin-top:10px" onclick="saveName()">حفظ اسمي ✅</button></div>
+ <h2>كم عمرك؟</h2><div class="row">${[3,4,5,6].map(a=>`<button class="btn b${a===3?1:a===4?2:a===5?3:4}" onclick="setAge(${a})">${a} سنوات</button>`).join("")}</div><div class="muted">يمكن للوالد أو الوالدة اختيار المستوى المناسب، ويمكن تغييره لاحقاً.</div>
+ <div class="card" style="font-size:14px;font-weight:400;line-height:1.7">🔊 <b>ملاحظة للوالدين:</b> لكي يعمل الصوت بعد النشر، ضع مجلد <b>audio/</b> بجانب الملف، وفيه 28 ملف MP3 للحروف. بدون هذا المجلد، سيحاول التطبيق استعمال محرك نطق الهاتف.</div><button class="btn b2 small" onclick="testSound()">🔊 جرّب الصوت</button><button class="btn small" style="background:#8b8b9e" onclick="privacy()">🔒 سياسة الخصوصية</button>`;
+}
+function saveName(){const v=document.getElementById("childNameInput");if(!v)return;state.childName=v.value.trim().slice(0,20);save();speak(state.childName?("أهلاً "+state.childName):"أهلاً بك يا بطل");welcome();}
+function setAge(a){state.age=a;save();home();speak("أهلاً بك! هيا نتعلم ونلعب");}
+function home(){
+ stopVoice();
+ if(!state.age){welcome();return}
+ const info=AGE_INFO[state.age],pct=Math.round((state.learned.length/28)*100);
+ const displayName=esc(state.childName||"يا صديقي");
+ app.innerHTML=`${header(false)}${teacher(`أهلاً ${displayName}! اليوم سنكتشف شيئاً جديداً. ⭐`)}<h1>عالمي الصغير</h1><div class="badge">عمرك: ${state.age} سنوات</div><div class="badge">${info.name}</div><div class="card">${info.desc}<div class="progress"><i style="width:${pct}%"></i></div><span class="muted">تعرّفت إلى ${state.learned.length} من 28 حرفاً</span></div>
+ <div class="homegrid">
+ <button class="btn b1" onclick="lettersMenu()">🔤<br>حروفي العربية</button>
+ <button class="btn b2" onclick="numbers()">🔢<br>الأرقام والعد</button>
+ <button class="btn b3" onclick="colorsShapes()">🎨<br>الألوان والأشكال</button>
+ <button class="btn b4" onclick="gamesMenu()">🎮<br>ألعاب التعلم</button>
+ <button class="btn b5" onclick="storyTime()">📖<br>حكاية قصيرة</button>
+ <button class="btn b2" onclick="parents()">👨‍👩‍👧<br>متابعة الأسرة</button>
+ </div><button class="btn small" style="background:#8b8b9e" onclick="welcome()">تغيير الاسم أو العمر</button>
+ <div class="card" style="font-size:14px;font-weight:400;line-height:1.7">🔊 <b>ملاحظة للوالدين:</b> لكي يعمل الصوت بعد النشر، ضع مجلد <b>audio/</b> بجانب الملف، وفيه 28 ملف MP3 للحروف. بدون هذا المجلد، سيحاول التطبيق استعمال محرك نطق الهاتف.</div><button class="btn b2 small" onclick="testSound()">🔊 جرّب الصوت</button><button class="btn small" style="background:#8b8b9e" onclick="privacy()">🔒 سياسة الخصوصية</button>
+ <div class="muted">التعلم على فترات قصيرة أفضل من الجلوس طويلاً أمام الشاشة. وجود أحد الوالدين بجانب الطفل مفيد، خاصة في البداية.</div>`;
+}
+function lettersMenu(){
+ app.innerHTML=header()+teacher("اختر حرفاً، وسأعرّفك إليه.")+`<h2>الحروف العربية</h2><div class="grid">${LETTERS.map((l,i)=>`<button class="cell" style="${state.learned.includes(l[0])?'background:#c9f5d4':''}" onclick="lesson(${i})">${l[0]}</button>`).join("")}</div><button class="btn b2" onclick="listenAll()">👂 استمع إلى الحروف</button>`;
+}
+function lesson(i){
+ const [c,n,w,pic]=LETTERS[i];if(!state.learned.includes(c)){state.learned.push(c);save()}
+ app.innerHTML=header()+teacher(`هذا هو حرف ${n}. هل تستطيع أن تقول اسمه؟`)+`<div class="letter">${c}</div><h2>${n}</h2><div class="picture">${pic}</div><div class="bubble">${c} مثل ${w}</div><div class="row"><button class="btn b2" onclick="speak('${n}')">🔊 اسمع الحرف</button><button class="btn b3" onclick="speak('${w}')">🔊 اسمع الكلمة</button></div><div class="row"><button class="btn b4" onclick="traceLetter(${i})">✏️ أتدرب على الكتابة</button><button class="btn b5" onclick="quizOne(${i})">⭐ اختبر نفسي</button></div><div class="row"><button class="btn b1" onclick="lesson(${(i+27)%28})">السابق</button><button class="btn b1" onclick="lesson(${(i+1)%28})">التالي</button></div>`;
+ // لا نطق تلقائي: المتصفح يبلوكيه. الطفل يضغط زر اسمع الحرف
+}
+function listenAll(){app.innerHTML=header()+`<h2>استمع وردد</h2><div class="grid">${LETTERS.map((l,i)=>`<button class="cell" onclick="speak('${l[1]}')">${l[0]}</button>`).join("")}</div>`}
+function traceLetter(i){
+ const [c,n]=LETTERS[i];
+ app.innerHTML=header()+`<div class="bubble">تتبّع الحرف بإصبعك أو بالقلم ✏️</div><div style="font-size:55px;color:#b47cff">${c}</div><canvas id="pad" width="340" height="340"></canvas><div class="row"><button class="btn b2" onclick="showGuide('${c}')">👀 شاهد الحرف</button><button class="btn b1" onclick="clearPad()">🧽 امسح</button></div><button class="btn b3" onclick="finishWriting('${c}')">أنهيت التدريب</button>`;
+ const cv=document.getElementById("pad"),ctx=cv.getContext("2d");ctx.lineWidth=15;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#ff7a59";let down=false;
+ const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+ cv.addEventListener("pointerdown",e=>{down=true;cv.setPointerCapture(e.pointerId);let [x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y)});
+ cv.addEventListener("pointermove",e=>{if(!down)return;let [x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke()});
+ cv.addEventListener("pointerup",()=>down=false);cv.addEventListener("pointercancel",()=>down=false);
+ window.clearPad=()=>ctx.clearRect(0,0,340,340);
+ window.showGuide=(letter)=>{ctx.save();ctx.font="230px Tahoma";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#b47cff55";ctx.fillText(letter,170,180);ctx.restore()};
+ showGuide(c);
+}
+function finishWriting(c){if(!state.written.includes(c))state.written.push(c);save();state.stars++;save();home();speak("أحسنت! لقد تدربت على الكتابة وحصلت على نجمة");}
+function quizOne(i){
+ const correct=LETTERS[i],opts=[correct,...LETTERS.filter(x=>x!==correct).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
+ app.innerHTML=header()+teacher(`أين حرف ${correct[1]}؟`)+`<div class="bubble">اضغط على الحرف الصحيح</div><div class="grid" style="grid-template-columns:repeat(3,1fr)">${opts.map(x=>`<button class="cell" style="font-size:58px" onclick="answerQuiz(this,'${x[0]}','${correct[0]}')">${x[0]}</button>`).join("")}</div>`;
+ // الطفل يضغط لسماع السؤال - لا نطق تلقائي
+}
+function answerQuiz(el,chosen,correct){if(chosen===correct){el.style.background="#c9f5d4";state.stars++;save();speak("أحسنت! إجابة صحيحة");setTimeout(()=>lesson(LETTERS.findIndex(x=>x[0]===correct)),800)}else{el.style.background="#ffd7d7";state.mistakes[correct]=(state.mistakes[correct]||0)+1;save();speak("لا بأس، حاول مرة أخرى")}}
+function gamesMenu(){app.innerHTML=header()+teacher("هيا نلعب ونتعلم!")+`<button class="btn b1" onclick="quickGame('letter')">🔊 اسمع واختر الحرف</button><button class="btn b2" onclick="quickGame('picture')">🖼️ طابق الصورة بالحرف</button><button class="btn b3" onclick="quickGame('count')">🔢 عدّ واختر الرقم</button>`}
+function quickGame(type){
+ if(type==="count"){const n=1+Math.floor(Math.random()*5),opts=[n,n+1,n===1?3:n-1].sort(()=>Math.random()-.5);app.innerHTML=header()+teacher("عدّ الأشياء واختر العدد الصحيح.")+`<div class="picture">${"⭐".repeat(n)}</div><div class="grid">${opts.map(x=>`<button class="cell" onclick="countAnswer(${x},${n})">${x}</button>`).join("")}</div>`;return}
+ const q=LETTERS[Math.floor(Math.random()*LETTERS.length)],opts=[q,...LETTERS.filter(x=>x!==q).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
+ app.innerHTML=header()+teacher(type==="letter"?"استمع جيداً ثم اختر الحرف.":"ما الحرف الأول في اسم الصورة؟")+`<div class="picture">${type==="picture"?q[3]:"👂"}</div><div class="grid" style="grid-template-columns:repeat(3,1fr)">${opts.map(x=>`<button class="cell" onclick="gameAnswer(this,'${x[0]}','${q[0]}')">${x[0]}</button>`).join("")}</div>`;
+ // لا نطق تلقائي في اللعبة - الطفل يضغط زر اسمع
+}
+function gameAnswer(el,a,b){if(a===b){el.style.background="#c9f5d4";state.stars++;save();speak("رائع! أحسنت");}else{speak("حاول مرة أخرى");}}
+function countAnswer(a,b){if(a===b){state.stars++;save();speak("أحسنت في العد!");setTimeout(gamesMenu,900)}else speak("لنعد مرة أخرى")}
+function numbers(){app.innerHTML=header()+teacher("هيا نتعلم الأرقام من واحد إلى عشرة.")+`<div class="grid">${Array.from({length:10},(_,i)=>`<button class="cell" onclick="speak('${["واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة"][i]}')">${i+1}</button>`).join("")}</div><button class="btn b3" onclick="quickGame('count')">🎮 لعبة العد</button>`}
+function colorsShapes(){
+ const items=[["أحمر","🟥"],["أزرق","🟦"],["أصفر","🟨"],["أخضر","🟩"],["دائرة","🔵"],["مربع","🟪"],["مثلث","🔺"],["نجمة","⭐"]];
+ app.innerHTML=header()+teacher("اضغط على اللون أو الشكل لتتعرف إلى اسمه.")+`<div class="grid">${items.map(x=>`<button class="cell" style="font-size:25px" onclick="speak('${x[0]}')">${x[1]}<br><span style="font-size:15px">${x[0]}</span></button>`).join("")}</div>`;
+}
+function storyTime(){app.innerHTML=header()+teacher("قصة قصيرة: الأرنب والنجمة الصغيرة.")+`<div class="card"><div class="picture">🐰⭐🌳</div><p>كان هناك أرنب صغير يحب التعلم. رأى نجمة تلمع فوق الشجرة، فقال: سأتعلم كل يوم شيئاً جديداً. ابتسمت النجمة وقالت: بالعلم والمحاولة نكبر ونصبح أقوى.</p><p>عاد الأرنب سعيداً، ووعد أن يقرأ حرفاً جديداً كل يوم.</p></div><button class="btn b2" onclick="speak('كان هناك أرنب صغير يحب التعلم. رأى نجمة تلمع فوق الشجرة. سأتعلم كل يوم شيئا جديدا.')">🔊 استمع إلى القصة</button>`}
+function parents(){
+ const n=state.learned.length,w=state.written.length;
+ app.innerHTML=header()+`<h2>متابعة الأسرة</h2><div class="card">المستوى المختار: ${state.age?state.age+" سنوات":"لم يحدد بعد"}<br>الحروف التي شاهدها: ${n} من 28<div class="progress"><i style="width:${n/28*100}%"></i></div>الحروف التي تدرب على كتابتها: ${w} من 28<div class="progress"><i style="width:${w/28*100}%"></i></div>مجموع النجوم: ⭐ ${state.stars}</div><div class="bubble">الحروف التي تحتاج إلى مراجعة</div><div class="grid">${LETTERS.filter(l=>state.mistakes[l[0]]).map(l=>`<button class="cell" onclick="lesson(${LETTERS.indexOf(l)})">${l[0]}</button>`).join("")||'<div class="card" style="grid-column:1/-1">لا توجد أخطاء مسجلة بعد. أحسنتم!</div>'}</div><button class="btn b2" onclick="welcome()">تغيير الاسم أو المستوى العمري</button><button class="btn b1" onclick="resetProgress()">مسح تقدم الطفل</button><div class="card" style="font-size:14px;font-weight:400;line-height:1.7">🔊 <b>ملاحظة للوالدين:</b> لكي يعمل الصوت بعد النشر، ضع مجلد <b>audio/</b> بجانب الملف، وفيه 28 ملف MP3 للحروف. بدون هذا المجلد، سيحاول التطبيق استعمال محرك نطق الهاتف.</div><button class="btn b2 small" onclick="testSound()">🔊 جرّب الصوت</button><button class="btn small" style="background:#8b8b9e" onclick="privacy()">🔒 سياسة الخصوصية</button><p class="muted">يُحفظ التقدم على هذا الجهاز فقط. لا يحتاج الطفل إلى حساب أو اتصال لإنجاز الأنشطة الموجودة في هذه النسخة.</p><p class="muted">التطبيق أداة مساعدة ولا يغني عن اللعب والحركة والتفاعل اليومي مع الأسرة.</p>`;
+}
+function privacy(){
+ app.innerHTML=header()+`<h2>🔒 سياسة الخصوصية</h2><div class="card policy">
+ <p>آخر تحديث: ديسمبر 2026</p>
+ <h3>1. ما الذي نجمعه؟</h3><p>لا نجمع أي بيانات شخصية. لا نطلب بريداً إلكترونياً، ولا رقم هاتف، ولا موقعاً، ولا صوراً.</p>
+ <h3>2. أين يُحفظ تقدم الطفل؟</h3><p>اسم الطفل وتقدمه ونجومه تُحفظ على جهازكم فقط، ولا تُرسل إلى أي خادم.</p>
+ <h3>3. الإعلانات والمشتريات</h3><p>هذه النسخة لا تحتوي على إعلانات، ولا على روابط خارجية، ولا على دردشة.</p>
+ <h3>4. الصوت</h3><p>النطق يتم داخل الجهاز عبر محرك النطق في الهاتف، ولا يتم تسجيل صوت الطفل.</p>
+ <h3>5. التواصل</h3><p>لأي استفسار حول الخصوصية، يمكن التواصل معنا عبر صفحة المطور في متجر Google Play.</p>
+ <p class="muted">باستخدام التطبيق، أنت توافق على هذه السياسة.</p></div><button class="btn b3" onclick="home()">العودة للرئيسية 🏠</button>`;
+}
+function resetProgress(){if(confirm("هل تريد فعلاً مسح كل تقدم الطفل؟")){state={age:state.age,childName:"",stars:0,learned:[],written:[],mistakes:{},sound:true};save();home()}}
+home();</script></main></body></html>
