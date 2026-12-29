@@ -76,7 +76,6 @@ function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").
 function welcome(){
  stopVoice(); 
  app.innerHTML=`${header(false)}${teacher("أهلاً بك في عالمي الصغير! 🥕 اختَر عمرك لنبدأ رحلة التعلم.")}<h1>عالمي الصغير</h1><div class="bubble">روضة صغيرة في بيتك 🌈</div>
- <div class="card"><label for="childNameInput" style="display:block;margin-bottom:8px">واش اسمك يا بطل؟ 🌟</label><input id="childNameInput" type="text" maxlength="20" placeholder="اكتب اسمك هنا" value="${esc(state.childName)}"><button class="btn b3 small" style="margin-top:10px" onclick="saveName()">حفظ اسمي ✅</button></div>
  <h2>كم عمرك؟</h2><div class="row">${[3,4,5,6].map(a=>`<button class="btn b${a===3?1:a===4?2:a===5?3:4}" onclick="setAge(${a})">${a} سنوات</button>`).join("")}</div><div class="muted">يمكن للوالد أو الوالدة اختيار المستوى المناسب، ويمكن تغييره لاحقاً.</div>
  <div class="card" style="font-size:14px;font-weight:400;line-height:1.7">🔊 <b>ملاحظة للوالدين:</b> لكي يعمل الصوت بعد النشر، ضع مجلد <b>audio/</b> بجانب الملف، وفيه 28 ملف MP3 للحروف. بدون هذا المجلد، سيحاول التطبيق استعمال محرك نطق الهاتف.</div><button class="btn b2 small" onclick="testSound()">🔊 جرّب الصوت</button><button class="btn small" style="background:#8b8b9e" onclick="privacy()">🔒 سياسة الخصوصية</button>`;
 }
