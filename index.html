@@ -157,4 +157,39 @@ function privacy(){
  <p class="muted">باستخدام التطبيق، أنت توافق على هذه السياسة.</p></div><button class="btn b3" onclick="home()">العودة للرئيسية 🏠</button>`;
 }
 function resetProgress(){if(confirm("هل تريد فعلاً مسح كل تقدم الطفل؟")){state={age:state.age,childName:"",stars:0,learned:[],written:[],mistakes:{},sound:true};save();home()}}
-home();</script></main></body></html>
+home();</script></main><script>
+const arnobaTalking = new Image();
+arnobaTalking.src = "arnoba.webp";
+
+function setArnoba(talking){
+  document.querySelectorAll(".arnoba").forEach(img => {
+    img.src = talking ? "arnoba.webp" : "arnoba.png";
+  });
+}
+
+if (window.speechSynthesis) {
+  const oldSpeak = speechSynthesis.speak.bind(speechSynthesis);
+  speechSynthesis.speak = function(utterance){
+    setArnoba(true);
+    const oldEnd = utterance.onend;
+    utterance.onend = function(e){
+      setArnoba(false);
+      if (oldEnd) oldEnd(e);
+    };
+    utterance.onerror = function(){ setArnoba(false); };
+    oldSpeak(utterance);
+  };
+}
+
+document.addEventListener("play", e => {
+  if (e.target.tagName === "AUDIO") setArnoba(true);
+}, true);
+
+document.addEventListener("pause", e => {
+  if (e.target.tagName === "AUDIO") setArnoba(false);
+}, true);
+
+document.addEventListener("ended", e => {
+  if (e.target.tagName === "AUDIO") setArnoba(false);
+}, true);
+</script> </body></html>
