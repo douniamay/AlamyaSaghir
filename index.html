@@ -136,8 +136,7 @@ function quickGame(type){
 }
 function gameAnswer(el,a,b){if(a===b){el.style.background="#c9f5d4";state.stars++;save();speak("رائع! أحسنت");}else{speak("حاول مرة أخرى");}}
 function countAnswer(a,b){if(a===b){state.stars++;save();speak("أحسنت في العد!");setTimeout(gamesMenu,900)}else speak("لنعد مرة أخرى")}
-function numbers(){app.innerHTML=header()+teacher("هيا نتعلم الأرقام من واحد إلى عشرة.")+`<div class="grid">${Array.from({length:10},(_,i)=>`<button class="cell" onclick="speak('${["واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة"][i]}')">${i+1}</button>`).join("")}</div><button class="btn b3" onclick="quickGame('count')">🎮 لعبة العد</button>`}
-function colorsShapes(){
+function numbers(){app.innerHTML=header()+teacher("هيا نتعلم الأرقام من واحد إلى عشرة.")+`<div class="grid">${Array.from({length:10},(_,i)=>`<button class="cell" onclick="speakStory('${["واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة"][i]}')">${i+1}</button>`).join("")}</div><button class="btn b3" onclick="quickGame('count')">🎮 لعبة العد</button>`}function colorsShapes(){
  const items=[["أحمر","🟥"],["أزرق","🟦"],["أصفر","🟨"],["أخضر","🟩"],["دائرة","🔵"],["مربع","🟪"],["مثلث","🔺"],["نجمة","⭐"]];
  app.innerHTML=header()+teacher("اضغط على اللون أو الشكل لتتعرف إلى اسمه.")+`<div class="grid">${items.map(x=>`<button class="cell" style="font-size:25px" onclick="speakStory('${x[0]}')">${x[1]}<br><span style="font-size:15px">${x[0]}</span></button>`).join("")}</div>`;
 }
