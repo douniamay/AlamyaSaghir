@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">حروف وأرقام</string>
+    <string name="title_activity_main">حروف وأرقام</string>
+    <string name="package_name">com.horoufkids.app</string>
+    <string name="custom_url_scheme">com.horoufkids.app</string>
+</resources>
