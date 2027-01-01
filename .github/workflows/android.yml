@@ -10,6 +10,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Capacitor
+        run: |
+          if [ -f package.json ]; then npm install; else npm init -y && npm install @capacitor/core @capacitor/android @capacitor/cli @capacitor-community/text-to-speech; fi
+          npx cap sync android || true
       - name: Copy www into app
         run: |
           mkdir -p android/app/src/main/assets/public
