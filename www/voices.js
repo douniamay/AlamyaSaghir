@@ -144,3 +144,19 @@ window.VOICES={
  "مَاذَا يَفْعَلُ سَامِي قَبْلَ النَّوْمِ؟": "sounds/storyq6.mp3"
 };
 (function(){var OrigAudio=window.Audio;window.Audio=function(src){var a=new OrigAudio(src);var m=String(src).match(/letter(\d\d)\.mp3/);if(m){a.addEventListener('ended',function(){try{var w=new OrigAudio('sounds/word'+m[1]+'.mp3');window.playing=w;w.play().catch(function(){});}catch(e){}});}return a;};window.Audio.prototype=OrigAudio.prototype;})();
+
+(function(){
+ function norm(s){return String(s||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[؟?!.,،:؛"']/g,' ').replace(/\s+/g,' ').trim();}
+ var map={};
+ Object.keys(window.VOICES).forEach(function(k){map[norm(k)]=window.VOICES[k];});
+ var ss=window.speechSynthesis;
+ if(!ss) return;
+ var origSpeak=ss.speak.bind(ss), origCancel=ss.cancel.bind(ss);
+ ss.speak=function(u){
+   var t=norm(u.text), file=map[t];
+   if(!file){ for(var k in map){ if(k.length>15 && (t.indexOf(k.slice(0,25))===0 || k.indexOf(t.slice(0,25))===0)){file=map[k];break;} } }
+   if(file){ var a=new Audio(file); window.playing=a; a.onended=function(){try{u.onend&&u.onend();}catch(e){}}; a.play().catch(function(){origSpeak(u);}); return; }
+   origSpeak(u);
+ };
+ ss.cancel=function(){ try{if(window.playing){window.playing.pause();}}catch(e){} origCancel(); };
+})();
